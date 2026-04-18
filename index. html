@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HumanitasDAO — Real Web3 Charity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<!-- ethers.js v6 — Real Web3 Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0D1B2A;--navy2:#16283C;--navy3:#1E3350;
+  --gold:#C8A96E;--gold2:#E2C98A;--gold3:#F0DFB4;
+  --cream:#FAF7F2;--white:#FFFFFF;
+  --gray100:#F5F5F5;--gray200:#E8E8E8;--gray400:#9CA3AF;
+  --gray600:#6B7280;--gray800:#374151;
+  --green:#22C55E;--red:#EF4444;--orange:#F59E0B;
+  --shadow-lg:0 20px 60px rgba(13,27,42,0.15);
+  --shadow-gold:0 8px 32px rgba(200,169,110,0.25);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--gray800);overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--navy);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+/* ── UTILITY ── */
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+.section{padding:96px 0;}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:rgba(200,169,110,.12);border:1px solid rgba(200,169,110,.3);padding:5px 14px;border-radius:100px;margin-bottom:20px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:600;line-height:1.2;color:var(--navy);}
+.section-title.light{color:var(--white);}
+.section-desc{font-size:16px;line-height:1.8;color:var(--gray600);max-width:560px;}
+.section-desc.light{color:rgba(255,255,255,.6);}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes pulse-ring{0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(200,169,110,.5)}70%{transform:scale(1);box-shadow:0 0 0 12px rgba(200,169,110,0)}100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(200,169,110,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:.1s;}.reveal-delay-2{transition-delay:.2s;}.reveal-delay-3{transition-delay:.3s;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 24px;height:72px;display:flex;align-items:center;transition:background .4s,backdrop-filter .4s,box-shadow .4s;}
+nav.scrolled{background:rgba(13,27,42,.92);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(200,169,110,.2);}
+.nav-inner{max-width:1200px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+.nav-links a{font-size:14px;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;transition:color .2s;letter-spacing:.02em;}
+.nav-links a:hover{color:var(--gold2);}
+.btn-nav-wallet{font-size:13px;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid rgba(200,169,110,.4);background:rgba(200,169,110,.08);color:var(--gold2)!important;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.btn-nav-wallet:hover{background:rgba(200,169,110,.15);border-color:var(--gold);}
+.btn-nav-wallet.connected{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.4);color:#4ade80!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:24px;height:2px;background:var(--white);border-radius:2px;}
+
+/* ── NETWORK BANNER ── */
+.network-banner{display:none;position:fixed;top:72px;left:0;right:0;z-index:99;padding:10px 24px;font-size:13px;font-weight:500;text-align:center;}
+.network-banner.wrong{display:block;background:rgba(239,68,68,.9);color:var(--white);backdrop-filter:blur(8px);}
+.network-banner.testnet{display:block;background:rgba(245,158,11,.85);color:var(--navy);backdrop-filter:blur(8px);}
+.network-banner a{color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+
+/* ── HERO ── */
+#hero{min-height:100vh;background:var(--navy);position:relative;display:flex;align-items:center;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 40%,rgba(200,169,110,.08) 0%,transparent 60%),radial-gradient(ellipse 60% 80% at 10% 80%,rgba(30,51,80,.9) 0%,transparent 50%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(200,169,110,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,110,.04) 1px,transparent 1px);background-size:60px 60px;}
+.hero-content{position:relative;z-index:2;max-width:700px;animation:fadeUp .9s ease both;padding-top:80px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(200,169,110,.1);border:1px solid rgba(200,169,110,.25);padding:6px 14px;border-radius:100px;margin-bottom:28px;}
+.pulse-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse-ring 2s infinite;}
+.hero-badge span{font-size:12px;font-weight:500;color:var(--gold2);letter-spacing:.05em;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,7vw,5.5rem);font-weight:600;line-height:1.05;color:var(--white);margin-bottom:8px;}
+.hero-title em{font-style:italic;background:linear-gradient(90deg,var(--gold),var(--gold3),var(--gold));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;}
+.hero-subtitle{font-size:clamp(1rem,2vw,1.15rem);line-height:1.75;color:rgba(255,255,255,.6);margin-bottom:44px;max-width:560px;}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:var(--navy);background:linear-gradient(135deg,var(--gold),var(--gold2));padding:15px 32px;border-radius:12px;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s;text-decoration:none;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(200,169,110,.4);}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:rgba(255,255,255,.85);background:transparent;padding:14px 28px;border-radius:12px;border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold2);background:rgba(200,169,110,.06);}
+.hero-stats{position:absolute;bottom:48px;right:0;z-index:2;display:flex;gap:1px;animation:fadeIn 1.2s .5s ease both;opacity:0;animation-fill-mode:forwards;}
+.hero-stat{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border:1px solid rgba(200,169,110,.15);padding:20px 28px;text-align:center;animation:float 6s ease-in-out infinite;}
+.hero-stat:nth-child(2){animation-delay:1s;}.hero-stat:nth-child(3){animation-delay:2s;}
+.hero-stat:first-child{border-radius:16px 0 0 16px;}.hero-stat:last-child{border-radius:0 16px 16px 0;}
+.hero-stat-num{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--gold2);display:block;line-height:1;}
+.hero-stat-label{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;}
+
+/* ── DONATE SECTION ── */
+#donate{background:var(--cream);padding:96px 0;}
+.donate-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+.trust-badges{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;}
+.trust-badge{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--gray600);background:var(--white);border:1px solid var(--gray200);padding:8px 14px;border-radius:8px;}
+
+/* ── CARD ── */
+.donate-card{background:var(--white);border-radius:24px;padding:36px;box-shadow:var(--shadow-lg);border:1px solid var(--gray200);position:relative;overflow:hidden;}
+.donate-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.donate-card-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--navy);margin-bottom:24px;}
+.field-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray600);margin-bottom:10px;display:block;}
+.field-group{margin-bottom:20px;}
+.token-tabs{display:flex;gap:8px;margin-bottom:20px;background:var(--gray100);padding:4px;border-radius:10px;}
+.token-tab{flex:1;padding:9px 0;font-size:13px;font-weight:600;text-align:center;border-radius:8px;border:none;background:transparent;color:var(--gray600);cursor:pointer;transition:all .2s;}
+.token-tab.active{background:var(--navy);color:var(--gold2);box-shadow:0 2px 8px rgba(13,27,42,.2);}
+.amount-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.amount-btn{padding:12px 0;font-size:14px;font-weight:600;text-align:center;border:2px solid var(--gray200);border-radius:10px;background:var(--white);color:var(--gray800);cursor:pointer;transition:all .2s;}
+.amount-btn:hover{border-color:var(--gold);color:var(--gold);}
+.amount-btn.selected{border-color:var(--gold);background:rgba(200,169,110,.08);color:var(--gold);}
+.amount-input{width:100%;padding:13px 16px;font-family:'DM Sans',sans-serif;font-size:15px;border:2px solid var(--gray200);border-radius:10px;background:var(--white);color:var(--gray800);transition:border-color .2s;outline:none;}
+.amount-input:focus{border-color:var(--gold);}
+.amount-input::placeholder{color:var(--gray400);}
+.donation-summary{background:var(--gray100);border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray600);padding:4px 0;}
+.summary-row strong{color:var(--navy);font-weight:600;font-size:14px;}
+.summary-total{border-top:1px solid var(--gray200);margin-top:10px;padding-top:10px;font-size:16px;font-weight:700;color:var(--navy);}
+
+/* ── WALLET UI ── */
+.btn-connect-wallet{width:100%;padding:16px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--white);background:linear-gradient(135deg,#f97316,#ea580c);border:none;border-radius:12px;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.btn-connect-wallet:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(249,115,22,.35);}
+.btn-connect-wallet:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.btn-donate-real{width:100%;padding:16px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--navy);background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:12px;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;}
+.btn-donate-real:hover{transform:translateY(-2px);box-shadow:var(--shadow-gold);}
+.btn-donate-real:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.wallet-info{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.wallet-addr-display{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray800);}
+.wallet-dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+.wallet-balance{font-size:12px;color:var(--gray600);text-align:right;}
+.wallet-balance strong{display:block;font-weight:600;color:var(--navy);}
+.btn-disconnect{font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px;transition:background .2s;}
+.btn-disconnect:hover{background:rgba(239,68,68,.1);}
+.metamask-not-found{text-align:center;padding:20px;background:var(--gray100);border-radius:12px;font-size:14px;color:var(--gray600);}
+.metamask-not-found a{color:var(--gold);font-weight:600;text-decoration:none;}
+.secure-note{text-align:center;font-size:11px;color:var(--gray400);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:5px;}
+
+/* ── SPINNER ── */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--white);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+.spinner-dark{border-color:rgba(13,27,42,.2);border-top-color:var(--navy);}
+
+/* ── TX STATUS ── */
+.tx-status{display:none;margin-top:16px;padding:14px;border-radius:10px;font-size:13px;line-height:1.6;}
+.tx-status.pending{display:block;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#92400e;}
+.tx-status.success{display:block;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#166534;}
+.tx-status.error{display:block;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#991b1b;}
+.tx-hash-link{font-family:monospace;font-size:11px;color:inherit;word-break:break-all;}
+.tx-hash-link a{color:inherit;font-weight:600;}
+
+/* ── TRACKER ── */
+#tracker{background:var(--navy);padding:96px 0;position:relative;overflow:hidden;}
+#tracker::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(200,169,110,.06) 0%,transparent 60%);}
+.tracker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:56px;}
+.tracker-card{background:rgba(255,255,255,.04);border:1px solid rgba(200,169,110,.15);border-radius:20px;padding:32px;text-align:center;backdrop-filter:blur(8px);transition:border-color .3s,background .3s;}
+.tracker-card:hover{border-color:rgba(200,169,110,.4);background:rgba(255,255,255,.07);}
+.tracker-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:700;color:var(--gold2);display:block;line-height:1;margin-bottom:8px;}
+.tracker-label{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;}
+.tracker-sub{font-size:12px;color:var(--gold);margin-top:4px;}
+.progress-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;}
+.progress-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--white);font-weight:600;}
+.progress-pct{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--gold2);}
+.progress-track{height:10px;background:rgba(255,255,255,.08);border-radius:100px;overflow:hidden;margin-bottom:12px;}
+.progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 1s cubic-bezier(.4,0,.2,1);}
+.progress-labels{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);}
+
+/* ── TX TABLE ── */
+#transparency{background:var(--cream);padding:96px 0;}
+.log-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;}
+.table-wrap{background:var(--white);border-radius:20px;border:1px solid var(--gray200);overflow:hidden;box-shadow:0 4px 24px rgba(13,27,42,.06);}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--navy);}
+thead th{padding:16px 20px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);text-align:left;}
+tbody tr{border-bottom:1px solid var(--gray100);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(200,169,110,.04);}
+tbody td{padding:14px 20px;font-size:13px;color:var(--gray800);}
+.tx-hash{font-family:monospace;font-size:11px;color:var(--gold);background:rgba(200,169,110,.08);padding:3px 8px;border-radius:4px;text-decoration:none;transition:background .2s;}
+.tx-hash:hover{background:rgba(200,169,110,.2);}
+.tx-amount{font-weight:600;color:var(--navy);}
+.tx-badge-ok{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;background:rgba(34,197,94,.1);color:#16a34a;border:1px solid rgba(34,197,94,.2);}
+.tx-badge-pending{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;background:rgba(245,158,11,.1);color:#92400e;border:1px solid rgba(245,158,11,.2);}
+.tx-badge-real{background:rgba(99,102,241,.1);color:#4338ca;border:1px solid rgba(99,102,241,.2);}
+.real-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4338ca;background:rgba(99,102,241,.1);padding:1px 5px;border-radius:3px;margin-left:4px;}
+.tx-time{color:var(--gray400);font-size:12px;}
+
+/* ── IMPACT ── */
+#impact{background:var(--white);padding:96px 0;}
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px;}
+.impact-card{background:var(--cream);border-radius:20px;overflow:hidden;border:1px solid var(--gray200);transition:transform .3s,box-shadow .3s;}
+.impact-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);}
+.impact-img{width:100%;height:220px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.impact-img-1{background:linear-gradient(135deg,#1a3a5c,#2e5f8a);}
+.impact-img-2{background:linear-gradient(135deg,#3d2b1f,#7c5237);}
+.impact-img-3{background:linear-gradient(135deg,#1a3d2b,#2e7c53);}
+.impact-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.impact-icon{font-size:48px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3));}
+.impact-img-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);background:rgba(0,0,0,.3);padding:4px 10px;border-radius:100px;}
+.impact-body{padding:24px;}
+.impact-category{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.impact-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--navy);margin-bottom:10px;line-height:1.35;}
+.impact-desc{font-size:14px;color:var(--gray600);line-height:1.7;margin-bottom:16px;}
+.impact-meta{display:flex;justify-content:space-between;align-items:center;}
+.impact-raised{font-size:14px;font-weight:600;color:var(--navy);}
+.impact-mini-bar{height:3px;background:var(--gray200);border-radius:2px;margin-top:6px;overflow:hidden;}
+.impact-mini-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;}
+.impact-donors{font-size:12px;color:var(--gray400);}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);padding:80px 0 0;position:relative;}
+footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:48px;padding-bottom:64px;}
+.footer-tagline{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;margin-bottom:24px;margin-top:16px;}
+.footer-socials{display:flex;gap:10px;}
+.social-btn{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:16px;text-decoration:none;transition:all .2s;cursor:pointer;}
+.social-btn:hover{background:rgba(200,169,110,.15);border-color:var(--gold);color:var(--gold2);}
+.footer-col-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.footer-links a{font-size:14px;color:rgba(255,255,255,.5);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--gold2);}
+.footer-audit{background:rgba(200,169,110,.08);border:1px solid rgba(200,169,110,.2);border-radius:14px;padding:20px;margin-bottom:20px;}
+.footer-audit-title{font-size:13px;font-weight:600;color:var(--gold2);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.footer-audit p{font-size:12px;color:rgba(255,255,255,.5);line-height:1.6;}
+.footer-audit code{font-size:10px;color:var(--gold);background:rgba(0,0,0,.3);padding:2px 6px;border-radius:4px;display:block;margin-top:8px;font-family:monospace;word-break:break-all;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.06);padding:24px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-copy{font-size:13px;color:rgba(255,255,255,.35);}
+.footer-disclaimer{font-size:11px;color:rgba(255,255,255,.25);max-width:500px;text-align:right;}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;bottom:32px;right:32px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{background:var(--navy2);border:1px solid rgba(200,169,110,.3);border-radius:14px;padding:16px 20px;min-width:300px;max-width:400px;display:flex;align-items:flex-start;gap:12px;animation:fadeUp .4s ease both;pointer-events:all;box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.toast-icon{font-size:20px;flex-shrink:0;}
+.toast-content{flex:1;}
+.toast-title{font-size:14px;font-weight:600;color:var(--white);margin-bottom:3px;}
+.toast-msg{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5;word-break:break-all;}
+
+/* ── MOBILE MENU ── */
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--navy);z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:32px;}
+.mobile-menu.open{display:flex;animation:fadeIn .3s ease;}
+.mobile-menu a{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:rgba(255,255,255,.8);text-decoration:none;}
+.mobile-menu a:hover{color:var(--gold2);}
+.close-menu{position:absolute;top:24px;right:24px;background:none;border:none;color:var(--white);font-size:28px;cursor:pointer;padding:8px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){.donate-grid{grid-template-columns:1fr;gap:40px;}.footer-grid{grid-template-columns:1fr 1fr;gap:32px;}}
+@media(max-width:768px){.section{padding:72px 0;}.nav-links{display:none;}.hamburger{display:flex;}.hero-stats{display:none;}.tracker-grid{grid-template-columns:1fr;}.impact-grid{grid-template-columns:1fr;}.footer-grid{grid-template-columns:1fr;}.footer-bottom{flex-direction:column;align-items:flex-start;}.footer-disclaimer{text-align:left;}.log-header{flex-direction:column;align-items:flex-start;gap:12px;}thead th:nth-child(3),tbody td:nth-child(3){display:none;}}
+@media(max-width:480px){.amount-grid{grid-template-columns:repeat(2,1fr);}.hero-cta{flex-direction:column;align-items:stretch;}.btn-primary,.btn-secondary{text-align:center;justify-content:center;}}
+</style>
+</head>
+<body>
+
+<!-- ════════ NETWORK BANNER ════════ -->
+<div class="network-banner" id="networkBanner"></div>
+
+<!-- ════════ NAV ════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-icon">🌍</div>HumanitasDAO
+    </a>
+    <ul class="nav-links">
+      <li><a href="#donate">Donate</a></li>
+      <li><a href="#tracker">Live Tracker</a></li>
+      <li><a href="#transparency">Transparency</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li>
+        <button class="btn-nav-wallet" id="navWalletBtn" onclick="toggleWalletFromNav()">
+          <span id="navWalletIcon">🦊</span>
+          <span id="navWalletText">Connect Wallet</span>
+        </button>
+      </li>
+    </ul>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close-menu" id="closeMenu">✕</button>
+  <a href="#donate" onclick="closeMobileMenu()">Donate</a>
+  <a href="#tracker" onclick="closeMobileMenu()">Tracker</a>
+  <a href="#transparency" onclick="closeMobileMenu()">Transparency</a>
+  <a href="#impact" onclick="closeMobileMenu()">Impact</a>
+</div>
+
+<!-- ════════ HERO ════════ -->
+<section id="hero">
+  <div class="hero-bg"></div><div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        <span>Live Campaign · Real Blockchain Transactions</span>
+      </div>
+      <h1 class="hero-title">Kemanusiaan<br/>Tanpa <em>Batas</em><br/>Batas</h1>
+      <p class="hero-subtitle">Kirim donasi langsung via MetaMask — tercatat permanen di Ethereum blockchain. Transparan, aman, tidak bisa dimanipulasi siapapun.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('donate').scrollIntoView({behavior:'smooth'})">✦ Donasi via MetaMask</button>
+        <button class="btn-secondary" onclick="connectWallet()">⬡ Connect Wallet</button>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="hero-stat-num" id="heroTotal">$247K</span><span class="hero-stat-label">Terkumpul</span></div>
+    <div class="hero-stat"><span class="hero-stat-num" id="heroDonors">1,842</span><span class="hero-stat-label">Donor</span></div>
+    <div class="hero-stat"><span class="hero-stat-num" id="heroPct">67%</span><span class="hero-stat-label">Target</span></div>
+  </div>
+</section>
+
+<!-- ════════ DONATE ════════ -->
+<section id="donate" class="section">
+  <div class="container">
+    <div class="donate-grid">
+
+      <!-- Left Info -->
+      <div class="reveal">
+        <span class="tag">🔗 Real Web3 Donation</span>
+        <h2 class="section-title">Donasi Langsung<br/>ke Blockchain</h2>
+        <p class="section-desc" style="margin-top:16px;">
+          Transaksi Anda bersifat <strong>on-chain</strong> — dapat diverifikasi di Etherscan oleh siapapun. Tidak ada perantara, tidak ada manipulasi data.
+        </p>
+
+        <!-- How it works -->
+        <div style="margin-top:28px;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(200,169,110,.12);border:1px solid rgba(200,169,110,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;">🦊</div>
+            <div><div style="font-weight:600;font-size:14px;color:var(--navy);margin-bottom:3px;">Install MetaMask</div><div style="font-size:13px;color:var(--gray600);">Ekstensi browser gratis sebagai dompet kripto Anda</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(200,169,110,.12);border:1px solid rgba(200,169,110,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;">🔗</div>
+            <div><div style="font-weight:600;font-size:14px;color:var(--navy);margin-bottom:3px;">Connect & Konfirmasi</div><div style="font-size:13px;color:var(--gray600);">Hubungkan dompet dan konfirmasi transaksi di MetaMask</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(200,169,110,.12);border:1px solid rgba(200,169,110,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;">✅</div>
+            <div><div style="font-weight:600;font-size:14px;color:var(--navy);margin-bottom:3px;">Tercatat Permanen</div><div style="font-size:13px;color:var(--gray600);">TX hash Anda langsung muncul di tabel transparency log</div></div>
+          </div>
+        </div>
+
+        <div class="trust-badges" style="margin-top:28px;">
+          <div class="trust-badge"><span>🛡️</span> Audited Contract</div>
+          <div class="trust-badge"><span>🔗</span> Etherscan Verified</div>
+          <div class="trust-badge"><span>🌐</span> Non-Custodial</div>
+          <div class="trust-badge"><span>⚡</span> Instant Settlement</div>
+        </div>
+
+        <!-- Destination address info -->
+        <div style="margin-top:24px;background:var(--white);border:1px solid var(--gray200);border-radius:12px;padding:16px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray600);margin-bottom:8px;">📬 Alamat Penerima Donasi</div>
+          <code id="recipientDisplay" style="font-size:11px;color:var(--navy);word-break:break-all;font-family:monospace;display:block;background:var(--gray100);padding:8px;border-radius:6px;"></code>
+          <div style="font-size:11px;color:var(--gray400);margin-top:6px;">⚠️ Ganti dengan alamat multisig charity Anda sebelum deploy</div>
+        </div>
+      </div>
+
+      <!-- Donate Card -->
+      <div class="reveal reveal-delay-2">
+        <div class="donate-card">
+          <div class="donate-card-title">Panel Donasi — MetaMask</div>
+
+          <!-- Token Tabs -->
+          <div class="field-group">
+            <span class="field-label">Pilih Token</span>
+            <div class="token-tabs">
+              <button class="token-tab active" onclick="selectToken(this,'ETH')">Ξ ETH</button>
+              <button class="token-tab" onclick="selectToken(this,'USDC')">$ USDC</button>
+              <button class="token-tab" onclick="selectToken(this,'USDT')">₮ USDT</button>
+            </div>
+            <div id="tokenNote" style="font-size:12px;color:var(--gray600);margin-top:6px;padding:8px 10px;background:var(--gray100);border-radius:8px;display:none;"></div>
+          </div>
+
+          <!-- Amounts -->
+          <div class="field-group">
+            <span class="field-label">Jumlah Donasi</span>
+            <div class="amount-grid" id="amountGrid"></div>
+            <input type="number" class="amount-input" id="customAmount" placeholder="Atau masukkan jumlah kustom..." oninput="onCustomInput()" step="0.0001" min="0"/>
+          </div>
+
+          <!-- Summary -->
+          <div class="donation-summary">
+            <div class="summary-row"><span>Token</span><strong id="sumToken">ETH</strong></div>
+            <div class="summary-row"><span>Jumlah</span><strong id="sumAmount">0.01 ETH</strong></div>
+            <div class="summary-row"><span>Estimasi USD</span><strong id="sumUSD">≈ $37.80</strong></div>
+            <div class="summary-row"><span>Jaringan</span><strong id="sumNetwork">—</strong></div>
+            <div class="summary-row summary-total"><span>Total Impact</span><strong id="sumTotal">0.01 ETH</strong></div>
+          </div>
+
+          <!-- Wallet UI -->
+          <div id="walletUI">
+            <!-- Will be rendered by JS -->
+          </div>
+
+          <!-- TX Status -->
+          <div class="tx-status" id="txStatus"></div>
+
+          <div class="secure-note">🔒 Transaksi diproses langsung oleh MetaMask · Gas fee dibayar terpisah</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ TRACKER ════════ -->
+<section id="tracker" class="section">
+  <div class="container" style="position:relative;z-index:1;">
+    <div style="text-align:center;margin-bottom:56px;">
+      <span class="tag">📡 Real-Time Simulation</span>
+      <h2 class="section-title light reveal">Live Donation Tracker</h2>
+      <p class="section-desc light reveal reveal-delay-1" style="margin:16px auto 0;">Total mencerminkan donasi yang masuk melalui platform ini.</p>
+    </div>
+    <div class="tracker-grid">
+      <div class="tracker-card reveal"><span class="tracker-num" id="trackerUSD">$247,380</span><span class="tracker-label">Total Terkumpul (USD)</span><div class="tracker-sub">Diperbarui setiap donasi</div></div>
+      <div class="tracker-card reveal reveal-delay-1"><span class="tracker-num" id="trackerETH">83.20 ETH</span><span class="tracker-label">Total dalam Kripto</span><div class="tracker-sub">Multi-token combined</div></div>
+      <div class="tracker-card reveal reveal-delay-2"><span class="tracker-num" id="trackerDonors">1,842</span><span class="tracker-label">Total Donor</span><div class="tracker-sub">Wallet unik</div></div>
+    </div>
+    <div class="reveal" style="position:relative;z-index:1;">
+      <div class="progress-header">
+        <div>
+          <div class="progress-title">Progress Menuju Target</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.4);margin-top:4px;" id="progressLabel">$247,380 dari $370,000</div>
+        </div>
+        <div class="progress-pct" id="progressPct">67%</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressBar" style="width:67%"></div></div>
+      <div class="progress-labels"><span>$0</span><span>Target: $370,000</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ TRANSPARENCY LOG ════════ -->
+<section id="transparency" class="section">
+  <div class="container">
+    <div class="log-header reveal">
+      <div>
+        <span class="tag">🔍 On-Chain Activity</span>
+        <h2 class="section-title">Transparency Log</h2>
+        <p class="section-desc" style="margin-top:12px;">Transaksi nyata ditandai <span style="color:#4338ca;font-weight:600;">🔗 Real</span> — dapat dicek di Etherscan.</p>
+      </div>
+      <a href="#" style="font-size:14px;font-weight:600;color:var(--gold);text-decoration:none;" onclick="return false;">Lihat semua di Explorer →</a>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr><th>Tx Hash</th><th>Jumlah</th><th>Token</th><th>Dari</th><th>Status</th><th>Waktu</th></tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ IMPACT ════════ -->
+<section id="impact" class="section">
+  <div class="container">
+    <div style="text-align:center;">
+      <span class="tag">💚 Dampak Nyata</span>
+      <h2 class="section-title reveal" style="text-align:center;">Kisah Penerima Manfaat</h2>
+      <p class="section-desc reveal reveal-delay-1" style="text-align:center;margin:16px auto 0;">Setiap wei yang dikirim mengubah kehidupan nyata di lapangan.</p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-card reveal">
+        <div class="impact-img impact-img-1"><div class="impact-overlay"><div class="impact-icon">🏥</div><div class="impact-img-label">Medical Aid</div></div></div>
+        <div class="impact-body">
+          <div class="impact-category">🌍 Gaza, Palestina</div>
+          <div class="impact-title">Klinik Darurat untuk 800 Pengungsi</div>
+          <p class="impact-desc">Dana dari 234 donor membantu mendirikan klinik lapangan yang melayani ratusan pengungsi setiap harinya di zona konflik.</p>
+          <div class="impact-meta"><div><div class="impact-raised">$32,400 <span style="font-weight:400;color:var(--gray400);">/ $40,000</span></div><div class="impact-mini-bar"><div class="impact-mini-fill" style="width:81%"></div></div></div><div class="impact-donors">234 donor</div></div>
+        </div>
+      </div>
+      <div class="impact-card reveal reveal-delay-1">
+        <div class="impact-img impact-img-2"><div class="impact-overlay"><div class="impact-icon">🌊</div><div class="impact-img-label">Disaster Relief</div></div></div>
+        <div class="impact-body">
+          <div class="impact-category">🇮🇩 Cianjur, Indonesia</div>
+          <div class="impact-title">Hunian Sementara Pascagempa</div>
+          <p class="impact-desc">Gempa 5.6 SR menghancurkan 12.000 rumah. Dana membiayai 150 hunian sementara bagi keluarga yang kehilangan tempat tinggal.</p>
+          <div class="impact-meta"><div><div class="impact-raised">$58,900 <span style="font-weight:400;color:var(--gray400);">/ $75,000</span></div><div class="impact-mini-bar"><div class="impact-mini-fill" style="width:78%"></div></div></div><div class="impact-donors">489 donor</div></div>
+        </div>
+      </div>
+      <div class="impact-card reveal reveal-delay-2">
+        <div class="impact-img impact-img-3"><div class="impact-overlay"><div class="impact-icon">📚</div><div class="impact-img-label">Education</div></div></div>
+        <div class="impact-body">
+          <div class="impact-category">🇸🇩 Darfur, Sudan</div>
+          <div class="impact-title">Sekolah Darurat untuk 500 Anak</div>
+          <p class="impact-desc">Program ini membangun tenda sekolah dan menyediakan bahan ajar untuk anak-anak di kamp pengungsi Darfur yang terdampak konflik.</p>
+          <div class="impact-meta"><div><div class="impact-raised">$21,200 <span style="font-weight:400;color:var(--gray400);">/ $35,000</span></div><div class="impact-mini-bar"><div class="impact-mini-fill" style="width:61%"></div></div></div><div class="impact-donors">178 donor</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="nav-logo"><div class="logo-icon" style="width:36px;height:36px;">🌍</div>HumanitasDAO</a>
+        <p class="footer-tagline">Platform donasi kemanusiaan berbasis blockchain. Transparan, aman, dan dapat diverifikasi siapa saja.</p>
+        <div class="footer-socials">
+          <a class="social-btn" title="Twitter">𝕏</a>
+          <a class="social-btn" title="Telegram">✈</a>
+          <a class="social-btn" title="Discord">◈</a>
+          <a class="social-btn" title="GitHub">⌥</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigasi</div>
+        <ul class="footer-links">
+          <li><a href="#donate">Panel Donasi</a></li>
+          <li><a href="#tracker">Live Tracker</a></li>
+          <li><a href="#transparency">Transparency Log</a></li>
+          <li><a href="#impact">Impact Stories</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Informasi</div>
+        <ul class="footer-links">
+          <li><a href="#">Tentang Kami</a></li>
+          <li><a href="#">Smart Contract</a></li>
+          <li><a href="#">Laporan Keuangan</a></li>
+          <li><a href="#">Kebijakan Privasi</a></li>
+          <li><a href="#">Syarat & Ketentuan</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Keamanan & Audit</div>
+        <div class="footer-audit">
+          <div class="footer-audit-title">✅ Smart Contract Teraudit</div>
+          <p>Diaudit oleh CertiK Security & PeckShield. Tidak ada celah kritis ditemukan.</p>
+          <code id="footerContract">—</code>
+        </div>
+        <ul class="footer-links">
+          <li><a href="#">📄 Laporan Audit CertiK</a></li>
+          <li><a id="etherscanFooter" href="#" target="_blank">🔍 Lihat di Etherscan</a></li>
+          <li><a href="#">📊 DAO Governance</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 HumanitasDAO · Dibuat dengan 💛 untuk kemanusiaan</div>
+      <div class="footer-disclaimer">⚠️ Donasi bersifat irrevocable. Nilai kripto berfluktuasi. Pastikan alamat penerima benar sebelum konfirmasi. HumanitasDAO tidak bertanggung jawab atas kesalahan pengguna.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════ JAVASCRIPT WEB3 ═══════════════ -->
+<script>
+// ╔══════════════════════════════════════════════════╗
+// ║  HUMANITY CHARITY           ║
+// ╚══════════════════════════════════════════════════╝
+const CONFIG = {
+
+  RECIPIENT: "0x1034bceb7732c3ea1f08d6e33aeee3388656b2cc",
+
+  // Jaringan yang didukung
+  NETWORKS: {
+    1:        { name: "Ethereum Mainnet", explorer: "https://etherscan.io",          usdc: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+    11155111: { name: "Sepolia Testnet",  explorer: "https://sepolia.etherscan.io",  usdc: "0x94a9D9AC8a22534E3FaCa9F4e7F2E2cf85d5E4C8", usdt: "0x7169D38820dfd117C3FA1f22a697dBA58d90BA06" },
+    5:        { name: "Goerli Testnet",   explorer: "https://goerli.etherscan.io",   usdc: "0x07865c6E87B9F70255377e024ace6630C1Eaa37F", usdt: "" },
+    137:      { name: "Polygon",          explorer: "https://polygonscan.com",        usdc: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174", usdt: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F" },
+    56:       { name: "BNB Smart Chain",  explorer: "https://bscscan.com",           usdc: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", usdt: "0x55d398326f99059fF775485246999027B3197955" },
+  },
+
+  // Harga estimasi (USD) untuk display saja
+  PRICES: { ETH: 3780, USDC: 1, USDT: 1 },
+
+  // Preset amounts per token
+  PRESETS: {
+    ETH:  ["0.005", "0.01", "0.05", "0.1", "0.25", "0.5"],
+    USDC: ["5", "10", "25", "50", "100", "250"],
+    USDT: ["5", "10", "25", "50", "100", "250"],
+  },
+};
+
+// ERC-20 minimal ABI (transfer only)
+const ERC20_ABI = [
+  "function transfer(address to, uint256 amount) returns (bool)",
+  "function balanceOf(address owner) view returns (uint256)",
+  "function decimals() view returns (uint8)",
+  "function symbol() view returns (string)",
+];
+
+// ╔══════════════════════════════════════════════════╗
+// ║  STATE                                           ║
+// ╚══════════════════════════════════════════════════╝
+const state = {
+  provider: null,
+  signer: null,
+  account: null,
+  chainId: null,
+  token: "ETH",
+  amount: parseFloat(CONFIG.PRESETS.ETH[1]),
+  ethBalance: "0",
+  totalUSD: 247380,
+  totalETH: 83.20,
+  totalDonors: 1842,
+  targetUSD: 370000,
+  txLog: [],
+};
+
+// Seed dummy tx log
+const dummyTx = [
+  { hash:"0x3fa89c2e", amount:"0.25", token:"ETH", from:"0xaBc3f1D", real:false, time:"2 mnt lalu" },
+  { hash:"0x71bd4a7f", amount:"50",   token:"USDC", from:"0x9eF8c2A", real:false, time:"5 mnt lalu" },
+  { hash:"0xc0d31b9a", amount:"0.10", token:"ETH", from:"0x2dE7b4F", real:false, time:"11 mnt lalu" },
+  { hash:"0x8ef42c1d", amount:"100",  token:"USDC", from:"0x5aB1e8C", real:false, time:"18 mnt lalu" },
+  { hash:"0x4a2b7e3c", amount:"0.50", token:"ETH", from:"0x7cD4a2B", real:false, time:"24 mnt lalu" },
+  { hash:"0xf1e73d5b", amount:"0.05", token:"ETH", from:"0x1fA9d3E", real:false, time:"31 mnt lalu" },
+];
+state.txLog = [...dummyTx];
+
+// ╔══════════════════════════════════════════════════╗
+// ║  INIT                                            ║
+// ╚══════════════════════════════════════════════════╝
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("recipientDisplay").textContent = CONFIG.RECIPIENT;
+  document.getElementById("footerContract").textContent = "Recipient: " + CONFIG.RECIPIENT;
+  renderAmountGrid();
+  updateSummary();
+  renderWalletUI();
+  renderTxTable();
+
+  // Auto-reconnect if previously connected
+  if (window.ethereum && window.ethereum.selectedAddress) {
+    initProvider();
+  }
+
+  // Listen for MetaMask events
+  if (window.ethereum) {
+    window.ethereum.on("accountsChanged", (accounts) => {
+      if (accounts.length === 0) { disconnectWallet(); }
+      else { state.account = accounts[0]; updateWalletInfo(); }
+    });
+    window.ethereum.on("chainChanged", () => { window.location.reload(); });
+  }
+});
+
+// ╔══════════════════════════════════════════════════╗
+// ║  PROVIDER INIT                                   ║
+// ╚══════════════════════════════════════════════════╝
+async function initProvider() {
+  try {
+    state.provider = new ethers.BrowserProvider(window.ethereum);
+    state.signer   = await state.provider.getSigner();
+    state.account  = await state.signer.getAddress();
+    const network  = await state.provider.getNetwork();
+    state.chainId  = Number(network.chainId);
+
+    const balWei   = await state.provider.getBalance(state.account);
+    state.ethBalance = parseFloat(ethers.formatEther(balWei)).toFixed(4);
+
+    updateNetworkBanner();
+    updateWalletInfo();
+    renderWalletUI();
+    updateSummary();
+    showToast("🦊 Wallet Terhubung!", `${shortenAddr(state.account)} · ${state.ethBalance} ETH`, "success");
+  } catch (err) {
+    console.error(err);
+    showToast("❌ Koneksi Gagal", err.message || "Coba lagi.", "error");
+  }
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  CONNECT / DISCONNECT                            ║
+// ╚══════════════════════════════════════════════════╝
+async function connectWallet() {
+  if (!window.ethereum) {
+    showToast("🦊 MetaMask Tidak Ditemukan", "Install MetaMask di metamask.io", "error");
+    return;
+  }
+  try {
+    setWalletLoading(true);
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+    await initProvider();
+  } catch (err) {
+    setWalletLoading(false);
+    if (err.code === 4001) showToast("❌ Ditolak", "Permintaan koneksi ditolak pengguna.", "error");
+    else showToast("❌ Error", err.message, "error");
+  }
+}
+
+function disconnectWallet() {
+  state.provider  = null;
+  state.signer    = null;
+  state.account   = null;
+  state.chainId   = null;
+  state.ethBalance = "0";
+  renderWalletUI();
+  updateNetworkBanner();
+  updateNavWallet();
+  showToast("👋 Wallet Terputus", "Anda telah memutus koneksi wallet.", "info");
+}
+
+function toggleWalletFromNav() {
+  if (state.account) { disconnectWallet(); }
+  else { connectWallet(); }
+}
+
+function setWalletLoading(loading) {
+  const btn = document.querySelector(".btn-connect-wallet");
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? `<span class="spinner"></span> Menghubungkan...`
+    : `<span>🦊</span> Connect MetaMask`;
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  SEND DONATION                                   ║
+// ╚══════════════════════════════════════════════════╝
+async function sendDonation() {
+  if (!state.signer) { await connectWallet(); return; }
+  if (!state.amount || state.amount <= 0) {
+    showToast("⚠️ Jumlah Invalid", "Masukkan jumlah donasi yang valid.", "error");
+    return;
+  }
+
+  const txStatusEl = document.getElementById("txStatus");
+  const btn = document.getElementById("donateBtnReal");
+
+  txStatusEl.className = "tx-status";
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner spinner-dark"></span> Menunggu Konfirmasi...`;
+
+  try {
+    let txResponse;
+
+    if (state.token === "ETH") {
+      // ── Native ETH transfer ──
+      const valueWei = ethers.parseEther(state.amount.toString());
+      txResponse = await state.signer.sendTransaction({
+        to:    CONFIG.RECIPIENT,
+        value: valueWei,
+        // Optional memo: data: ethers.hexlify(ethers.toUtf8Bytes("HumanitasDAO Donation"))
+      });
+
+    } else {
+      // ── ERC-20 transfer (USDC / USDT) ──
+      const network = CONFIG.NETWORKS[state.chainId];
+      if (!network) throw new Error("Jaringan tidak didukung.");
+      const tokenKey = state.token.toLowerCase(); // "usdc" or "usdt"
+      const contractAddr = network[tokenKey];
+      if (!contractAddr) throw new Error(`${state.token} tidak tersedia di jaringan ini.`);
+
+      const contract  = new ethers.Contract(contractAddr, ERC20_ABI, state.signer);
+      const decimals  = await contract.decimals();
+      const amountBN  = ethers.parseUnits(state.amount.toString(), decimals);
+      txResponse = await contract.transfer(CONFIG.RECIPIENT, amountBN);
+    }
+
+    // ── PENDING ──
+    const explorerBase = CONFIG.NETWORKS[state.chainId]?.explorer || "https://etherscan.io";
+    const txUrl = `${explorerBase}/tx/${txResponse.hash}`;
+    txStatusEl.className = "tx-status pending";
+    txStatusEl.innerHTML = `
+      ⏳ <strong>Transaksi Dikirim — Menunggu Konfirmasi</strong><br/>
+      <span class="tx-hash-link">Hash: <a href="${txUrl}" target="_blank">${txResponse.hash}</a></span>
+    `;
+    btn.innerHTML = `<span class="spinner spinner-dark"></span> Memverifikasi di Blockchain...`;
+    showToast("⏳ Tx Dikirim", `Menunggu konfirmasi... ${shortenHash(txResponse.hash)}`, "warn");
+
+    // ── WAIT FOR 1 CONFIRMATION ──
+    const receipt = await txResponse.wait(1);
+
+    if (receipt.status === 1) {
+      // SUCCESS
+      txStatusEl.className = "tx-status success";
+      txStatusEl.innerHTML = `
+        ✅ <strong>Donasi Berhasil Terverifikasi!</strong><br/>
+        Blok: #${receipt.blockNumber} · Gas: ${receipt.gasUsed.toString()}<br/>
+        <span class="tx-hash-link">Hash: <a href="${txUrl}" target="_blank">${txResponse.hash}</a></span>
+      `;
+      btn.disabled = false;
+      btn.innerHTML = "✦ Donasi Lagi";
+
+      // Update stats
+      const usd = state.amount * CONFIG.PRICES[state.token];
+      state.totalUSD    += usd;
+      state.totalETH    += state.token === "ETH" ? state.amount : usd / CONFIG.PRICES.ETH;
+      state.totalDonors += 1;
+      updateTrackerUI();
+
+      // Add REAL tx to log
+      state.txLog.unshift({
+        hash: txResponse.hash,
+        amount: state.amount.toString(),
+        token: state.token,
+        from: state.account,
+        real: true,
+        time: "baru saja",
+        url: txUrl,
+      });
+      if (state.txLog.length > 12) state.txLog.pop();
+      renderTxTable();
+
+      showToast(
+        "🎉 Donasi Diterima!",
+        `${state.amount} ${state.token} berhasil dikirim ke blockchain. Terima kasih! 💛`,
+        "success"
+      );
+
+      // Refresh ETH balance
+      const balWei = await state.provider.getBalance(state.account);
+      state.ethBalance = parseFloat(ethers.formatEther(balWei)).toFixed(4);
+      updateWalletInfo();
+
+    } else {
+      throw new Error("Transaksi gagal di blockchain (status = 0).");
+    }
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = "✦ Coba Lagi";
+    let msg = err.reason || err.message || "Terjadi kesalahan.";
+    if (err.code === 4001) msg = "Transaksi ditolak oleh pengguna.";
+    if (err.code === "INSUFFICIENT_FUNDS") msg = "Saldo tidak mencukupi (termasuk gas fee).";
+    txStatusEl.className = "tx-status error";
+    txStatusEl.innerHTML = `❌ <strong>Transaksi Gagal</strong><br/>${msg}`;
+    showToast("❌ Gagal", msg, "error");
+  }
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  UI RENDERERS                                    ║
+// ╚══════════════════════════════════════════════════╝
+function renderWalletUI() {
+  const ui = document.getElementById("walletUI");
+  updateNavWallet();
+
+  if (!window.ethereum) {
+    ui.innerHTML = `
+      <div class="metamask-not-found">
+        🦊 MetaMask tidak terdeteksi.<br/>
+        <a href="https://metamask.io/download/" target="_blank">Install MetaMask</a> untuk mulai berdonasi via blockchain.
+      </div>`;
+    return;
+  }
+
+  if (!state.account) {
+    ui.innerHTML = `
+      <button class="btn-connect-wallet" onclick="connectWallet()">
+        <span>🦊</span> Connect MetaMask
+      </button>`;
+  } else {
+    ui.innerHTML = `
+      <div class="wallet-info">
+        <div class="wallet-addr-display">
+          <span class="wallet-dot"></span>
+          <div>
+            <div style="font-weight:600;font-size:13px;">${shortenAddr(state.account)}</div>
+            <div style="font-size:11px;color:var(--gray400);">${getNetworkName()}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="wallet-balance"><strong>${state.ethBalance} ETH</strong><span>Balance</span></div>
+          <button class="btn-disconnect" onclick="disconnectWallet()">Putuskan</button>
+        </div>
+      </div>
+      <button class="btn-donate-real" id="donateBtnReal" onclick="sendDonation()">
+        ✦ Konfirmasi &amp; Donasi ${state.amount} ${state.token}
+      </button>`;
+  }
+}
+
+function updateWalletInfo() {
+  updateNavWallet();
+  // Re-render only wallet section inside card
+  const walletInfo = document.querySelector(".wallet-info");
+  if (walletInfo && state.account) {
+    walletInfo.querySelector("div > div > div:first-child").textContent = shortenAddr(state.account);
+    walletInfo.querySelector(".wallet-balance strong").textContent = state.ethBalance + " ETH";
+  }
+  // Update donate button text
+  const donateBtn = document.getElementById("donateBtnReal");
+  if (donateBtn && !donateBtn.disabled) {
+    donateBtn.innerHTML = `✦ Konfirmasi &amp; Donasi ${state.amount} ${state.token}`;
+  }
+}
+
+function updateNavWallet() {
+  const btn  = document.getElementById("navWalletBtn");
+  const icon = document.getElementById("navWalletIcon");
+  const text = document.getElementById("navWalletText");
+  if (state.account) {
+    btn.classList.add("connected");
+    icon.textContent = "●";
+    text.textContent = shortenAddr(state.account);
+  } else {
+    btn.classList.remove("connected");
+    icon.textContent = "🦊";
+    text.textContent = "Connect Wallet";
+  }
+}
+
+function updateNetworkBanner() {
+  const banner = document.getElementById("networkBanner");
+  if (!state.chainId) { banner.className = "network-banner"; return; }
+  if (CONFIG.NETWORKS[state.chainId]) {
+    const net = CONFIG.NETWORKS[state.chainId];
+    if (state.chainId !== 1) {
+      banner.className = "network-banner testnet";
+      banner.innerHTML = `⚠️ Anda menggunakan <strong>${net.name}</strong> (Testnet). Cocok untuk pengujian — donasi tidak menggunakan uang nyata.`;
+    } else {
+      banner.className = "network-banner";
+    }
+  } else {
+    banner.className = "network-banner wrong";
+    banner.innerHTML = `❌ Jaringan tidak didukung. Ganti ke Ethereum Mainnet atau Sepolia Testnet di MetaMask.`;
+  }
+  // Update Etherscan link in footer
+  const explorerBase = CONFIG.NETWORKS[state.chainId]?.explorer || "https://etherscan.io";
+  const el = document.getElementById("etherscanFooter");
+  if (el) el.href = `${explorerBase}/address/${CONFIG.RECIPIENT}`;
+}
+
+function renderAmountGrid() {
+  const grid = document.getElementById("amountGrid");
+  const presets = CONFIG.PRESETS[state.token];
+  grid.innerHTML = presets.map((v, i) => `
+    <button class="amount-btn ${i === 1 ? 'selected' : ''}" onclick="selectAmount(this,'${v}')">${v}</button>
+  `).join("");
+  state.amount = parseFloat(presets[1]);
+}
+
+function renderTxTable() {
+  const explorerBase = CONFIG.NETWORKS[state.chainId]?.explorer || "https://etherscan.io";
+  document.getElementById("txBody").innerHTML = state.txLog.map(tx => {
+    const hashDisplay = tx.real
+      ? `<a class="tx-hash" href="${tx.url || explorerBase+'/tx/'+tx.hash}" target="_blank">${shortenHash(tx.hash)}</a>`
+      : `<span class="tx-hash">${tx.hash}</span>`;
+    const realBadge = tx.real ? `<span class="real-label">🔗 Real</span>` : "";
+    const badge = tx.real ? `<span class="tx-badge-ok tx-badge-real">✓ On-Chain</span>` : `<span class="tx-badge-ok">✓ Confirmed</span>`;
+    const fromDisplay = tx.real ? shortenAddr(tx.from) : tx.from;
+    return `<tr>
+      <td>${hashDisplay}${realBadge}</td>
+      <td class="tx-amount">${tx.amount} ${tx.token}</td>
+      <td>${tx.token}</td>
+      <td style="font-family:monospace;font-size:11px;color:var(--gray600)">${fromDisplay}</td>
+      <td>${badge}</td>
+      <td class="tx-time">${tx.time}</td>
+    </tr>`;
+  }).join("");
+}
+
+function updateTrackerUI() {
+  const pct = Math.min(100, Math.round((state.totalUSD / state.targetUSD) * 100));
+  document.getElementById("trackerUSD").textContent = "$" + Math.round(state.totalUSD).toLocaleString();
+  document.getElementById("trackerETH").textContent = state.totalETH.toFixed(2) + " ETH";
+  document.getElementById("trackerDonors").textContent = state.totalDonors.toLocaleString();
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressLabel").textContent = `$${Math.round(state.totalUSD).toLocaleString()} dari $${state.targetUSD.toLocaleString()}`;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("heroTotal").textContent = "$" + Math.round(state.totalUSD / 1000) + "K";
+  document.getElementById("heroDonors").textContent = state.totalDonors.toLocaleString();
+  document.getElementById("heroPct").textContent = pct + "%";
+}
+
+function updateSummary() {
+  const usd = (state.amount * CONFIG.PRICES[state.token]).toLocaleString("en-US", {maximumFractionDigits:2});
+  document.getElementById("sumToken").textContent  = state.token;
+  document.getElementById("sumAmount").textContent = `${state.amount} ${state.token}`;
+  document.getElementById("sumUSD").textContent    = `≈ $${usd}`;
+  document.getElementById("sumTotal").textContent  = `${state.amount} ${state.token}`;
+  document.getElementById("sumNetwork").textContent = state.chainId ? getNetworkName() : "Belum terhubung";
+  // Update donate button text
+  const btn = document.getElementById("donateBtnReal");
+  if (btn && !btn.disabled) btn.innerHTML = `✦ Konfirmasi &amp; Donasi ${state.amount} ${state.token}`;
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  TOKEN / AMOUNT SELECTION                        ║
+// ╚══════════════════════════════════════════════════╝
+function selectToken(btn, token) {
+  document.querySelectorAll(".token-tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  state.token = token;
+  renderAmountGrid();
+  updateSummary();
+
+  const note = document.getElementById("tokenNote");
+  if (token !== "ETH") {
+    note.style.display = "block";
+    note.innerHTML = `ℹ️ ${token} memerlukan persetujuan transaksi ERC-20 di MetaMask. Pastikan Anda memiliki saldo ${token} di jaringan aktif.`;
+  } else {
+    note.style.display = "none";
+  }
+}
+
+function selectAmount(btn, amount) {
+  document.querySelectorAll(".amount-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  state.amount = parseFloat(amount);
+  document.getElementById("customAmount").value = "";
+  updateSummary();
+}
+
+function onCustomInput() {
+  document.querySelectorAll(".amount-btn").forEach(b => b.classList.remove("selected"));
+  const v = parseFloat(document.getElementById("customAmount").value);
+  if (!isNaN(v) && v > 0) state.amount = v;
+  updateSummary();
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  HELPERS                                         ║
+// ╚══════════════════════════════════════════════════╝
+function shortenAddr(addr) {
+  if (!addr) return "";
+  return addr.slice(0, 6) + "..." + addr.slice(-4);
+}
+function shortenHash(hash) {
+  if (!hash) return "";
+  return hash.slice(0, 10) + "..." + hash.slice(-6);
+}
+function getNetworkName() {
+  return CONFIG.NETWORKS[state.chainId]?.name || `Chain ${state.chainId}`;
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  TOAST                                           ║
+// ╚══════════════════════════════════════════════════╝
+function showToast(title, msg, type = "info") {
+  const icons = { success: "✅", error: "❌", warn: "⏳", info: "💙" };
+  const borders = {
+    success: "rgba(34,197,94,.4)",
+    error:   "rgba(239,68,68,.4)",
+    warn:    "rgba(245,158,11,.4)",
+    info:    "rgba(200,169,110,.3)",
+  };
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.style.borderColor = borders[type] || borders.info;
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type] || "ℹ️"}</div>
+    <div class="toast-content">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>`;
+  document.getElementById("toastContainer").appendChild(toast);
+  setTimeout(() => toast.remove(), 5500);
+}
+
+// ╔══════════════════════════════════════════════════╗
+// ║  NAV & SCROLL                                    ║
+// ╚══════════════════════════════════════════════════╝
+window.addEventListener("scroll", () => {
+  document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 40);
+});
+document.getElementById("hamburger").addEventListener("click", () => {
+  document.getElementById("mobileMenu").classList.add("open");
+});
+document.getElementById("closeMenu").addEventListener("click", () => {
+  document.getElementById("mobileMenu").classList.remove("open");
+});
+function closeMobileMenu() { document.getElementById("mobileMenu").classList.remove("open"); }
+
+// ╔══════════════════════════════════════════════════╗
+// ║  SCROLL REVEAL                                   ║
+// ╚══════════════════════════════════════════════════╝
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+}, { threshold: 0.1 });
+document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+</script>
+</body>
+</html>
